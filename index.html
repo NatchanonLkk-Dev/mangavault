@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MangaVault Cloud Edition</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            900: '#0b0f19',
+                            800: '#111827',
+                            700: '#1f2937',
+                            600: '#374151'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontPrompt -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Prompt', sans-serif; }
+        .glass-card {
+            background: rgba(17, 24, 39, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .vibrant-gradient {
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 50%, #ec4899 100%);
+        }
+        .emerald-gradient {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0b0f19; }
+        ::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #4b5563; }
+    </style>
+</head>
+<body class="bg-dark-900 text-gray-100 min-h-screen flex flex-col selection:bg-purple-500 selection:text-white">
+
+    <!-- APP CONTAINER -->
+    <div id="app" class="flex-1 flex flex-col">
+        
+        <!-- ================= 1. LOGIN SCREEN ================= -->
+        <div id="loginScreen" class="flex-1 flex items-center justify-center p-4 relative overflow-hidden">
+            <!-- Background Glow Blobs -->
+            <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-pink-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="glass-card w-full max-w-md p-8 rounded-3xl shadow-2xl relative z-10 border border-white/10">
+                <div class="text-center mb-8">
+                    <div class="w-20 h-20 vibrant-gradient mx-auto rounded-2xl flex items-center justify-center shadow-lg shadow-purple-500/30 mb-4 transform hover:scale-105 transition duration-300">
+                        <i class="fa-solid fa-vault text-3xl text-white"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold tracking-wide text-white">MangaVault Cloud</h1>
+                    <p class="text-xs text-gray-400 mt-1">ระบบติดตามมังงะและมังฮวาคลาวด์อัจฉริยะ</p>
+                </div>
+
+                <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-5">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-300 mb-1.5 uppercase tracking-wider">ชื่อผู้ใช้งาน (Username)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                                <i class="fa-solid fa-user"></i>
+                            </span>
+                            <input type="text" id="loginUser" required placeholder="กรอกชื่อผู้ใช้งาน" 
+                                class="w-full bg-dark-800 border border-gray-700 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-gray-300 mb-1.5 uppercase tracking-wider">รหัสผ่าน (Password)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                                <i class="fa-solid fa-lock"></i>
+                            </span>
+                            <input type="password" id="loginPass" required placeholder="กรอกรหัสผ่าน" 
+                                class="w-full bg-dark-800 border border-gray-700 rounded-xl pl-10 pr-10 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition">
+                            <button type="button" onclick="togglePassword()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-white">
+                                <i id="eyeIcon" class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="loginError" class="text-red-400 text-xs text-center hidden bg-red-500/10 py-2 rounded-lg border border-red-500/20"></div>
+
+                    <button type="submit" class="w-full vibrant-gradient text-white font-medium py-3 rounded-xl shadow-lg shadow-purple-500/25 hover:opacity-95 transition transform active:scale-[0.98]">
+                        เข้าสู่ระบบคลาวด์ <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </form>
+
+                <div class="mt-6 text-center">
+                    <button onclick="handleGuestLogin()" class="text-xs text-gray-400 hover:text-purple-400 transition underline underline-offset-4">
+                        <i class="fa-solid fa-cloud-arrow-down mr-1"></i> เข้าสู่โหมดออฟไลน์ / ผู้เยี่ยมชม (Guest Mode)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 2. MAIN DASHBOARD SCREEN (Hidden by default) ================= -->
+        <div id="mainDashboard" class="flex-1 flex flex-col hidden">
+            <!-- Navbar -->
+            <header class="glass-card sticky top-0 z-40 border-b border-white/10 px-4 lg:px-8 py-3.5 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 vibrant-gradient rounded-xl flex items-center justify-center shadow-md shadow-purple-500/20">
+                        <i class="fa-solid fa-vault text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base font-bold text-white leading-tight">MangaVault <span class="text-xs font-normal px-2 py-0.5 bg-purple-500/20 text-purple-300 rounded-full border border-purple-500/30">Cloud</span></h1>
+                        <p class="text-[11px] text-gray-400 flex items-center gap-1.5 mt-0.5">
+                            <span id="connectionStatus" class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span id="statusText">เชื่อมต่อคลาวด์แล้ว (Online)</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <button onclick="openAddModal()" class="vibrant-gradient text-white px-3.5 py-2 rounded-xl text-xs font-medium shadow-md shadow-purple-500/20 hover:opacity-95 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">เพิ่มมังงะใหม่</span>
+                    </button>
+                    <button onclick="exportJSON()" class="bg-dark-700 hover:bg-dark-600 text-gray-300 px-3 py-2 rounded-xl text-xs font-medium border border-gray-700 transition flex items-center gap-1.5" title="สำรองข้อมูล JSON">
+                        <i class="fa-solid fa-download text-purple-400"></i> <span class="hidden md:inline">สำรองข้อมูล</span>
+                    </button>
+                    <button onclick="handleLogout()" class="bg-red-500/10 hover:bg-red-500/20 text-red-400 p-2.5 rounded-xl text-xs border border-red-500/20 transition" title="ออกจากระบบ">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Body -->
+            <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col gap-6">
+                
+                <!-- Search & Filters Bar -->
+                <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+                    <!-- Live Search -->
+                    <div class="relative w-full md:w-80">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+                        <input type="text" id="searchInput" oninput="filterManga()" placeholder="ค้นหาชื่อมังงะ..." 
+                            class="w-full bg-dark-800/80 border border-gray-700/80 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 transition">
+                    </div>
+
+                    <!-- Status Tabs Filter -->
+                    <div class="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-2 md:pb-0">
+                        <button onclick="setFilter('all')" id="tab-all" class="filter-tab px-4 py-2 rounded-xl text-xs font-medium bg-purple-600 text-white shadow-md shadow-purple-600/20 transition whitespace-nowrap">ทั้งหมด</button>
+                        <button onclick="setFilter('reading')" id="tab-reading" class="filter-tab px-4 py-2 rounded-xl text-xs font-medium bg-dark-800 text-gray-400 hover:text-white border border-gray-700 transition whitespace-nowrap">กำลังอ่าน</button>
+                        <button onclick="setFilter('waiting')" id="tab-waiting" class="filter-tab px-4 py-2 rounded-xl text-xs font-medium bg-dark-800 text-gray-400 hover:text-white border border-gray-700 transition whitespace-nowrap">รอตอนใหม่</button>
+                        <button onclick="setFilter('completed')" id="tab-completed" class="filter-tab px-4 py-2 rounded-xl text-xs font-medium bg-dark-800 text-gray-400 hover:text-white border border-gray-700 transition whitespace-nowrap">จบแล้ว</button>
+                    </div>
+                </div>
+
+                <!-- Manga Cards Grid -->
+                <div id="mangaGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                    <!-- Cards will be injected via JS -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="hidden flex-col items-center justify-center py-16 px-4 text-center">
+                    <div class="w-16 h-16 bg-dark-800 rounded-full flex items-center justify-center text-gray-500 text-2xl mb-4 border border-gray-700">
+                        <i class="fa-solid fa-book-open"></i>
+                    </div>
+                    <h3 class="text-base font-medium text-gray-300">ยังไม่มีรายการมังงะในคลัง</h3>
+                    <p class="text-xs text-gray-500 mt-1 max-w-xs">เริ่มต้นเพิ่มมังงะเรื่องโปรดของคุณเพื่อติดตามตอนล่าสุดได้เลย</p>
+                    <button onclick="openAddModal()" class="mt-4 px-4 py-2 bg-purple-600/20 text-purple-300 border border-purple-500/30 rounded-xl text-xs font-medium hover:bg-purple-600/30 transition">
+                        + เพิ่มมังงะเรื่องแรก
+                    </button>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: ADD / EDIT MANGA ================= -->
+    <div id="mangaModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm hidden">
+        <div class="glass-card w-full max-w-lg rounded-3xl p-6 border border-white/10 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-5 pb-3 border-b border-gray-800">
+                <h3 id="modalTitle" class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-book-bookmark text-purple-400"></i> เพิ่มมังงะใหม่
+                </h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-white p-1.5 rounded-lg bg-dark-800 border border-gray-700">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Version Toggle (V1 vs V2 Auto Parser) -->
+            <div class="mb-5 bg-dark-800 p-1.5 rounded-xl border border-gray-700 flex">
+                <button type="button" onclick="switchMode('manual')" id="modeManualBtn" class="flex-1 py-2 rounded-lg text-xs font-medium bg-purple-600 text-white shadow transition">
+                    <i class="fa-solid fa-pen mr-1"></i> โหมดบันทึกเอง (V1)
+                </button>
+                <button type="button" onclick="switchMode('parser')" id="modeParserBtn" class="flex-1 py-2 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> สแกนลิงก์ออโต้ (V2)
+                </button>
+            </div>
+
+            <!-- V2 Parser Section -->
+            <div id="parserSection" class="hidden mb-5 bg-purple-900/10 border border-purple-500/30 p-4 rounded-2xl">
+                <label class="block text-xs font-medium text-purple-300 mb-1.5">วาง URL หน้าอ่านมังงะ (Auto Link Parser)</label>
+                <div class="flex gap-2">
+                    <input type="url" id="parserUrlInput" placeholder="https://example.com/manga/chapter-15" 
+                        class="flex-1 bg-dark-800 border border-purple-500/40 rounded-xl px-3.5 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-purple-400">
+                    <button type="button" onclick="parseLinkData()" class="bg-purple-600 hover:bg-purple-500 text-white px-4 py-2 rounded-xl text-xs font-medium transition shadow">
+                        สแกนข้อมูล
+                    </button>
+                </div>
+                <p class="text-[10px] text-gray-400 mt-1.5">*ระบบจะดึงชื่อเรื่องและเลขตอนล่าสุดจากลิงก์ให้อัตโนมัติเบื้องต้น</p>
+            </div>
+
+            <form id="mangaForm" onsubmit="saveManga(event)" class="space-y-4">
+                <input type="hidden" id="mangaId">
+
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1">ชื่อเรื่อง (Title) *</label>
+                    <input type="text" id="mangaTitle" required placeholder="เช่น Solo Leveling" 
+                        class="w-full bg-dark-800 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-purple-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-300 mb-1">ตอนล่าสุดที่อ่าน (Current Chapter)</label>
+                        <input type="number" id="mangaChapter" min="0" step="0.5" value="1" required 
+                            class="w-full bg-dark-800 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-300 mb-1">สถานะ (Status)</label>
+                        <select id="mangaStatus" class="w-full bg-dark-800 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-500">
+                            <option value="reading">กำลังอ่าน</option>
+                            <option value="waiting">รอตอนใหม่</option>
+                            <option value="completed">จบแล้ว</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1">URL รูปภาพปก (Cover Image URL)</label>
+                    <input type="url" id="mangaCover" placeholder="https://..." 
+                        class="w-full bg-dark-800 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-purple-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1">ลิงก์อ่านออนไลน์ (Read URL)</label>
+                    <input type="url" id="mangaReadUrl" placeholder="https://..." 
+                        class="w-full bg-dark-800 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-purple-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1">บันทึกย่อ / รายละเอียด (Notes)</label>
+                    <textarea id="mangaNotes" rows="2" placeholder="โน้ตเพิ่มเติม..." 
+                        class="w-full bg-dark-800 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 resize-none"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4 border-t border-gray-800">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2.5 bg-dark-800 hover:bg-dark-700 text-gray-300 rounded-xl text-xs font-medium border border-gray-700 transition">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 vibrant-gradient text-white rounded-xl text-xs font-medium shadow-md shadow-purple-500/20 hover:opacity-95 transition">
+                        บันทึกข้อมูล
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SCRIPT LOGIC -->
+    <script>
+        // AUTH & STATE
+        let currentUser = null;
+        let isGuest = false;
+        let currentFilter = 'all';
+        let mangaList = [];
+
+        // Mock Default Credential
+        const VALID_USER = "manga";
+        const VALID_PASS = "12345";
+
+        function togglePassword() {
+            const passInput = document.getElementById('loginPass');
+            const eyeIcon = document.getElementById('eyeIcon');
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                eyeIcon.classList.remove('fa-eye');
+                eyeIcon.classList.add('fa-eye-slash');
+            } else {
+                passInput.type = 'password';
+                eyeIcon.classList.remove('fa-eye-slash');
+                eyeIcon.classList.add('fa-eye');
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('loginUser').value.trim();
+            const pass = document.getElementById('loginPass').value.trim();
+            const errorDiv = document.getElementById('loginError');
+
+            if (user === VALID_USER && pass === VALID_PASS) {
+                currentUser = user;
+                isGuest = false;
+                errorDiv.classList.add('hidden');
+                initApp();
+            } else {
+                errorDiv.textContent = "ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง";
+                errorDiv.classList.remove('hidden');
+            }
+        }
+
+        function handleGuestLogin() {
+            currentUser = "Guest";
+            isGuest = true;
+            initApp();
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            document.getElementById('loginUser').value = '';
+            document.getElementById('loginPass').value = '';
+            document.getElementById('mainDashboard').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+        }
+
+        function initApp() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainDashboard').classList.remove('hidden');
+            
+            if (isGuest) {
+                document.getElementById('statusText').textContent = "โหมดออฟไลน์ (LocalStorage)";
+                document.getElementById('connectionStatus').className = "inline-block w-2 h-2 rounded-full bg-amber-500";
+            } else {
+                document.getElementById('statusText').textContent = "เชื่อมต่อคลาวด์แล้ว (Online)";
+                document.getElementById('connectionStatus').className = "inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+            }
+
+            loadMangaData();
+        }
+
+        // DATA MANAGEMENT (CRUD & LOCALSTORAGE)
+        function loadMangaData() {
+            const saved = localStorage.getItem('mangavault_data_' + (isGuest ? 'guest' : currentUser));
+            if (saved) {
+                mangaList = JSON.parse(saved);
+            } else {
+                // Initial Sample Data
+                mangaList = [
+                    {
+                        id: '1',
+                        title: 'Solo Leveling',
+                        chapter: 179,
+                        status: 'completed',
+                        cover: 'https://images.unsplash.com/photo-1618336753974-aae8e04506aa?auto=format&fit=crop&q=80&w=400',
+                        readUrl: 'https://example.com',
+                        notes: 'สนุกมาก ลายเส้นอลังการ'
+                    },
+                    {
+                        id: '2',
+                        title: 'Omniscient Reader\'s Viewpoint',
+                        chapter: 185,
+                        status: 'reading',
+                        cover: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&q=80&w=400',
+                        readUrl: 'https://example.com',
+                        notes: 'ติดตามทุกสัปดาห์'
+                    }
+                ];
+                saveToStorage();
+            }
+            renderManga();
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('mangavault_data_' + (isGuest ? 'guest' : currentUser), JSON.stringify(mangaList));
+        }
+
+        // RENDER & FILTER
+        function renderManga() {
+            const grid = document.getElementById('mangaGrid');
+            const emptyState = document.getElementById('emptyState');
+            const searchKeyword = document.getElementById('searchInput').value.toLowerCase();
+
+            grid.innerHTML = '';
+
+            const filtered = mangaList.filter(m => {
+                const matchStatus = currentFilter === 'all' || m.status === currentFilter;
+                const matchSearch = m.title.toLowerCase().includes(searchKeyword);
+                return matchStatus && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                return;
+            } else {
+                emptyState.classList.remove('flex');
+                emptyState.classList.add('hidden');
+            }
+
+            filtered.forEach(m => {
+                let badgeClass = '';
+                let badgeText = '';
+                if (m.status === 'reading') { badgeClass = 'bg-sky-500/20 text-sky-400 border-sky-500/30'; badgeText = 'กำลังอ่าน'; }
+                else if (m.status === 'waiting') { badgeClass = 'bg-amber-500/20 text-amber-400 border-amber-500/30'; badgeText = 'รอตอนใหม่'; }
+                else if (m.status === 'completed') { badgeClass = 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'; badgeText = 'จบแล้ว'; }
+
+                const coverImg = m.cover || 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&q=80&w=400';
+
+                const card = document.createElement('div');
+                card.className = "glass-card rounded-2xl overflow-hidden border border-white/10 flex flex-col justify-between shadow-xl hover:border-purple-500/40 transition group";
+                card.innerHTML = `
+                    <div>
+                        <!-- Cover & Status -->
+                        <div class="relative h-48 overflow-hidden bg-dark-800">
+                            <img src="${coverImg}" alt="${m.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.src='https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&q=80&w=400'">
+                            <div class="absolute inset-0 bg-gradient-to-t from-dark-900 via-transparent to-transparent"></div>
+                            
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-medium border backdrop-blur-md ${badgeClass}">
+                                ${badgeText}
+                            </span>
+
+                            <div class="absolute top-3 right-3 flex gap-1.5 opacity-90 group-hover:opacity-100 transition">
+                                <button onclick="openEditModal('${m.id}')" class="w-8 h-8 rounded-lg bg-dark-900/80 hover:bg-purple-600 text-gray-300 hover:text-white flex items-center justify-center border border-white/10 transition text-xs">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button onclick="deleteManga('${m.id}')" class="w-8 h-8 rounded-lg bg-dark-900/80 hover:bg-red-600 text-gray-300 hover:text-white flex items-center justify-center border border-white/10 transition text-xs">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Info -->
+                        <div class="p-4">
+                            <h3 class="font-bold text-white text-sm line-clamp-1 mb-2" title="${m.title}">${m.title}</h3>
+                            
+                            <div class="flex items-center justify-between bg-dark-800/80 px-3 py-2 rounded-xl border border-gray-700/60 mb-3">
+                                <span class="text-xs text-gray-400">ตอนล่าสุด</span>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" value="${m.chapter}" min="0" step="0.5" onchange="updateChapterDirect('${m.id}', this.value)"
+                                        class="w-16 bg-dark-900 border border-gray-700 rounded-lg px-2 py-1 text-xs text-center text-white font-bold focus:outline-none focus:border-purple-500">
+                                    <button onclick="incrementChapter('${m.id}')" class="w-7 h-7 bg-purple-600 hover:bg-purple-500 text-white rounded-lg flex items-center justify-center text-xs shadow transition" title="เพิ่มตอน +1">
+                                        +1
+                                    </button>
+                                </div>
+                            </div>
+
+                            ${m.notes ? `<p class="text-xs text-gray-400 line-clamp-2 italic mb-2"><i class="fa-solid fa-note-sticky mr-1 text-purple-400"></i> ${m.notes}</p>` : ''}
+                        </div>
+                    </div>
+
+                    <!-- Read Button -->
+                    <div class="p-4 pt-0">
+                        <a href="${m.readUrl || '#'}" target="_blank" class="w-full emerald-gradient text-white py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 hover:opacity-95 transition">
+                            <i class="fa-solid fa-book-reader"></i> อ่านออนไลน์
+                        </a>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function setFilter(status) {
+            currentFilter = status;
+            document.querySelectorAll('.filter-tab').forEach(btn => {
+                btn.className = "filter-tab px-4 py-2 rounded-xl text-xs font-medium bg-dark-800 text-gray-400 hover:text-white border border-gray-700 transition whitespace-nowrap";
+            });
+            const activeBtn = document.getElementById('tab-' + status);
+            activeBtn.className = "filter-tab px-4 py-2 rounded-xl text-xs font-medium bg-purple-600 text-white shadow-md shadow-purple-600/20 transition whitespace-nowrap";
+            renderManga();
+        }
+
+        function filterManga() {
+            renderManga();
+        }
+
+        // QUICK ACTIONS
+        function incrementChapter(id) {
+            const m = mangaList.find(item => item.id === id);
+            if (m) {
+                m.chapter = Number(m.chapter) + 1;
+                saveToStorage();
+                renderManga();
+            }
+        }
+
+        function updateChapterDirect(id, val) {
+            const m = mangaList.find(item => item.id === id);
+            if (m) {
+                m.chapter = Math.max(0, Number(val));
+                saveToStorage();
+                renderManga();
+            }
+        }
+
+        function deleteManga(id) {
+            if (confirm('คุณต้องการลบมังงะเรื่องนี้ออกจากคลังใช่หรือไม่?')) {
+                mangaList = mangaList.filter(item => item.id !== id);
+                saveToStorage();
+                renderManga();
+            }
+        }
+
+        // MODAL HANDLING
+        function openAddModal() {
+            document.getElementById('modalTitle.innerHTML').innerHTML = '<i class="fa-solid fa-book-bookmark text-purple-400"></i> เพิ่มมังงะใหม่';
+            document.getElementById('mangaForm').reset();
+            document.getElementById('mangaId').value = '';
+            document.getElementById('mangaChapter').value = '1';
+            switchMode('manual');
+            document.getElementById('mangaModal').classList.remove('hidden');
+        }
+
+        function openEditModal(id) {
+            const m = mangaList.find(item => item.id === id);
+            if (!m) return;
+            document.getElementById('modalTitle').innerHTML = '<i class="fa-solid fa-pen-to-square text-purple-400"></i> แก้ไขข้อมูลมังงะ';
+            document.getElementById('mangaId').value = m.id;
+            document.getElementById('mangaTitle').value = m.title;
+            document.getElementById('mangaChapter').value = m.chapter;
+            document.getElementById('mangaStatus').value = m.status;
+            document.getElementById('mangaCover').value = m.cover || '';
+            document.getElementById('mangaReadUrl').value = m.readUrl || '';
+            document.getElementById('mangaNotes').value = m.notes || '';
+            switchMode('manual');
+            document.getElementById('mangaModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('mangaModal').classList.add('hidden');
+        }
+
+        function switchMode(mode) {
+            const manualBtn = document.getElementById('modeManualBtn');
+            const parserBtn = document.getElementById('modeParserBtn');
+            const parserSection = document.getElementById('parserSection');
+
+            if (mode === 'manual') {
+                manualBtn.className = "flex-1 py-2 rounded-lg text-xs font-medium bg-purple-600 text-white shadow transition";
+                parserBtn.className = "flex-1 py-2 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition";
+                parserSection.classList.add('hidden');
+            } else {
+                parserBtn.className = "flex-1 py-2 rounded-lg text-xs font-medium bg-purple-600 text-white shadow transition";
+                manualBtn.className = "flex-1 py-2 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition";
+                parserSection.classList.remove('hidden');
+            }
+        }
+
+        // AUTO LINK PARSER (V2)
+        function parseLinkData() {
+            const url = document.getElementById('parserUrlInput').value.trim();
+            if (!url) {
+                alert('กรุณากรอก URL ก่อนสแกน');
+                return;
+            }
+            // จำลองการดึงข้อมูลจากลิงก์อัตโนมัติ
+            try {
+                const urlObj = new URL(url);
+                const pathSegments = urlObj.pathname.split('/').filter(Boolean);
+                let guessedTitle = "มังงะจากลิงก์ออนไลน์";
+                let guessedChapter = 1;
+
+                if (pathSegments.length > 0) {
+                    const lastSeg = pathSegments[pathSegments.length - 1];
+                    guessedTitle = pathSegments[0].replace(/-/g, ' ').toUpperCase();
+                    
+                    const matchNum = lastSeg.match(/(\d+)/);
+                    if (matchNum) {
+                        guessedChapter = parseFloat(matchNum[1]);
+                    }
+                }
+
+                document.getElementById('mangaTitle').value = guessedTitle;
+                document.getElementById('mangaChapter').value = guessedChapter;
+                document.getElementById('mangaReadUrl').value = url;
+                document.getElementById('mangaCover').value = "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&q=80&w=400";
+                
+                switchMode('manual');
+                alert('สแกนข้อมูลจากลิงก์สำเร็จ!');
+            } catch (err) {
+                alert('URL ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง');
+            }
+        }
+
+        function saveManga(e) {
+            e.preventDefault();
+            const id = document.getElementById('mangaId').value;
+            const title = document.getElementById('mangaTitle').value;
+            const chapter = document.getElementById('mangaChapter').value;
+            const status = document.getElementById('mangaStatus').value;
+            const cover = document.getElementById('mangaCover').value;
+            const readUrl = document.getElementById('mangaReadUrl').value;
+            const notes = document.getElementById('mangaNotes').value;
+
+            if (id) {
+                // Update
+                const m = mangaList.find(item => item.id === id);
+                if (m) {
+                    m.title = title;
+                    m.chapter = Number(chapter);
+                    m.status = status;
+                    m.cover = cover;
+                    m.readUrl = readUrl;
+                    m.notes = notes;
+                }
+            } else {
+                // Create
+                const newManga = {
+                    id: Date.now().toString(),
+                    title,
+                    chapter: Number(chapter),
+                    status,
+                    cover,
+                    readUrl,
+                    notes
+                };
+                mangaList.unshift(newManga);
+            }
+
+            saveToStorage();
+            renderManga();
+            closeModal();
+        }
+
+        // EXPORT JSON
+        function exportJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(mangaList, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `mangavault_backup_${new Date().toISOString().slice(0,10)}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+    </script>
+</body>
+</html>
